@@ -1,0 +1,456 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fredoka+One&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F4EF;
+    --card: #FFFFFF;
+    --text: #2C2C2A;
+    --text2: #5F5E5A;
+    --border: rgba(0,0,0,0.1);
+    --blue: #185FA5; --blue-light: #E6F1FB; --blue-mid: #378ADD;
+    --green: #3B6D11; --green-light: #EAF3DE; --green-mid: #639922;
+    --orange: #854F0B; --orange-light: #FAEEDA; --orange-mid: #BA7517;
+    --purple: #534AB7; --purple-light: #EEEDFE; --purple-mid: #7F77DD;
+    --red: #A32D2D; --red-light: #FCEBEB;
+    --teal: #0F6E56; --teal-light: #E1F5EE; --teal-mid: #1D9E75;
+    --radius: 12px;
+    --font: 'Nunito', sans-serif;
+    --font-title: 'Fredoka One', cursive;
+  }
+
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; padding: 0; }
+
+  .app { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; }
+
+  .header { text-align: center; padding: 24px 0 16px; position: relative; }
+  .header h1 { font-family: var(--font-title); font-size: 32px; color: var(--blue); letter-spacing: 0.5px; }
+  .header p { color: var(--text2); font-size: 14px; margin-top: 4px; }
+
+  .lang-toggle {
+    position: absolute; top: 24px; right: 0;
+    background: var(--card); border: 1.5px solid var(--blue-mid);
+    border-radius: 50px; padding: 4px 6px;
+    display: flex; gap: 4px; cursor: pointer;
+  }
+  .lang-btn {
+    padding: 5px 14px; border-radius: 50px; border: none;
+    font-family: var(--font); font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+    background: transparent; color: var(--text2);
+  }
+  .lang-btn.active { background: var(--blue-mid); color: white; }
+
+  .topic-tabs {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px;
+    scrollbar-width: none; margin-bottom: 20px;
+  }
+  .topic-tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0; padding: 7px 14px; border-radius: 50px;
+    border: 1.5px solid var(--border); background: var(--card);
+    font-family: var(--font); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; color: var(--text2);
+    white-space: nowrap;
+  }
+  .tab:hover { border-color: var(--blue-mid); color: var(--blue); }
+  .tab.active { background: var(--blue); color: white; border-color: var(--blue); }
+
+  .progress-bar-wrap { background: var(--border); border-radius: 99px; height: 6px; margin-bottom: 20px; }
+  .progress-bar { background: var(--green-mid); border-radius: 99px; height: 6px; transition: width 0.4s ease; }
+
+  .stats-row { display: flex; gap: 10px; margin-bottom: 20px; }
+  .stat-card {
+    flex: 1; background: var(--card); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 10px 12px; text-align: center;
+  }
+  .stat-num { font-family: var(--font-title); font-size: 22px; }
+  .stat-label { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .stat-card.correct .stat-num { color: var(--green); }
+  .stat-card.wrong .stat-num { color: var(--red); }
+  .stat-card.total .stat-num { color: var(--blue); }
+
+  .q-card {
+    background: var(--card); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 24px 22px; margin-bottom: 16px;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .q-badge {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 3px 10px; border-radius: 50px; margin-bottom: 12px;
+    letter-spacing: 0.5px; text-transform: uppercase;
+  }
+  .q-num { font-size: 12px; color: var(--text2); margin-bottom: 8px; }
+  .q-text { font-size: 17px; font-weight: 700; line-height: 1.5; margin-bottom: 6px; }
+  .q-sub { font-size: 13px; color: var(--text2); margin-bottom: 18px; font-style: italic; }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    padding: 13px 16px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: var(--card);
+    font-family: var(--font); font-size: 15px; font-weight: 600;
+    cursor: pointer; text-align: left; transition: all 0.15s;
+    color: var(--text);
+  }
+  .opt:hover:not(:disabled) { border-color: var(--blue-mid); background: var(--blue-light); }
+  .opt.correct { background: var(--green-light); border-color: var(--green-mid); color: var(--green); }
+  .opt.wrong { background: var(--red-light); border-color: #E24B4A; color: var(--red); }
+  .opt:disabled { cursor: default; }
+
+  .fill-input {
+    width: 100%; padding: 12px 14px; border-radius: 10px;
+    border: 1.5px solid var(--border); font-family: var(--font);
+    font-size: 15px; background: var(--card); color: var(--text);
+    outline: none; transition: border 0.2s;
+  }
+  .fill-input:focus { border-color: var(--blue-mid); }
+  .fill-input.correct { border-color: var(--green-mid); background: var(--green-light); color: var(--green); }
+  .fill-input.wrong { border-color: #E24B4A; background: var(--red-light); color: var(--red); }
+
+  .submit-btn {
+    margin-top: 12px; padding: 11px 28px; border-radius: 50px;
+    background: var(--blue); color: white; border: none;
+    font-family: var(--font); font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .submit-btn:hover { background: var(--blue-mid); }
+  .submit-btn:disabled { opacity: 0.4; cursor: default; }
+
+  .feedback {
+    margin-top: 14px; padding: 12px 16px; border-radius: 10px;
+    font-size: 14px; font-weight: 600; display: none;
+  }
+  .feedback.correct { background: var(--green-light); color: var(--green); display: block; }
+  .feedback.wrong { background: var(--red-light); color: var(--red); display: block; }
+  .feedback .answer { font-weight: 800; }
+
+  .nav-row { display: flex; gap: 10px; justify-content: space-between; margin-top: 8px; }
+  .nav-btn {
+    padding: 10px 22px; border-radius: 50px; border: 1.5px solid var(--blue-mid);
+    background: transparent; color: var(--blue); font-family: var(--font);
+    font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+  }
+  .nav-btn:hover { background: var(--blue-light); }
+  .nav-btn.primary { background: var(--blue); color: white; }
+  .nav-btn.primary:hover { background: var(--blue-mid); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+  .congrats {
+    text-align: center; background: var(--card); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 36px 24px;
+    animation: fadeIn 0.4s ease;
+  }
+  .congrats-icon { font-size: 48px; margin-bottom: 12px; }
+  .congrats h2 { font-family: var(--font-title); font-size: 26px; color: var(--blue); }
+  .congrats p { color: var(--text2); margin-top: 8px; font-size: 15px; }
+  .score-big { font-family: var(--font-title); font-size: 48px; margin: 16px 0; }
+  .score-big.great { color: var(--green); }
+  .score-big.ok { color: var(--orange); }
+  .score-big.low { color: var(--red); }
+
+  .topic-label {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.8px; margin-bottom: 14px; color: var(--text2);
+  }
+</style>
+
+<div class="app">
+  <div class="header">
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" id="btn-pt" onclick="setLang('pt')">PT</button>
+    </div>
+    <h1 id="app-title">English Practice</h1>
+    <p id="app-sub">5th Grade — All Topics</p>
+  </div>
+
+  <div class="topic-tabs" id="topic-tabs"></div>
+
+  <div class="stats-row">
+    <div class="stat-card correct"><div class="stat-num" id="s-correct">0</div><div class="stat-label" id="s-correct-lbl">Correct</div></div>
+    <div class="stat-card wrong"><div class="stat-num" id="s-wrong">0</div><div class="stat-label" id="s-wrong-lbl">Wrong</div></div>
+    <div class="stat-card total"><div class="stat-num" id="s-total">0</div><div class="stat-label" id="s-total-lbl">Total</div></div>
+  </div>
+
+  <div class="progress-bar-wrap"><div class="progress-bar" id="prog-bar" style="width:0%"></div></div>
+
+  <div id="quiz-area"></div>
+</div>
+
+<script>
+const T = {
+  en: {
+    appTitle: 'English Practice', appSub: '5th Grade — All Topics',
+    correct: 'Correct', wrong: 'Wrong', total: 'Total',
+    next: 'Next', prev: 'Previous', restart: 'Restart Topic', check: 'Check Answer',
+    well: 'Correct!', oops: 'Not quite.',
+    answer: 'Answer:', yourScore: 'Your Score', finished: 'Topic Complete!',
+    finMsg: (c,t) => `You got ${c} out of ${t} correct.`,
+    all: 'All Topics',
+    topics: ['To Be (Present)','To Be (Past)','Simple Past','Past Progressive','Pres. Perfect','Numbers','Have to'],
+    retry: 'Try Again',
+  },
+  pt: {
+    appTitle: 'Praticar Inglês', appSub: '5º Ano — Todos os Temas',
+    correct: 'Acertos', wrong: 'Erros', total: 'Total',
+    next: 'Próxima', prev: 'Anterior', restart: 'Reiniciar Tema', check: 'Verificar',
+    well: 'Correto!', oops: 'Não foi dessa vez.',
+    answer: 'Resposta:', yourScore: 'Sua Pontuação', finished: 'Tema Concluído!',
+    finMsg: (c,t) => `Você acertou ${c} de ${t} questões.`,
+    all: 'Todos',
+    topics: ['To Be (Presente)','To Be (Passado)','Simple Past','Past Progressive','Pres. Perfect','Números','Have to'],
+    retry: 'Tentar Novamente',
+  }
+};
+
+const TOPIC_COLORS = [
+  {bg:'#E6F1FB',border:'#378ADD',text:'#0C447C'},
+  {bg:'#FAEEDA',border:'#EF9F27',text:'#633806'},
+  {bg:'#EAF3DE',border:'#97C459',text:'#27500A'},
+  {bg:'#EEEDFE',border:'#AFA9EC',text:'#3C3489'},
+  {bg:'#FAEEDA',border:'#EF9F27',text:'#633806'},
+  {bg:'#E1F5EE',border:'#5DCAA5',text:'#085041'},
+  {bg:'#FAECE7',border:'#F0997B',text:'#4A1B0C'},
+];
+
+const QUESTIONS = [
+  // TOPIC 0: Verb To Be Present
+  {topic:0, type:'mc', en:{q:'Choose the correct form: "She ___ my best friend."',opts:['am','is','are','be'],a:1}, pt:{q:'Escolha a forma correta: "She ___ my best friend."',opts:['am','is','are','be'],a:1}},
+  {topic:0, type:'mc', en:{q:'Which sentence is correct?',opts:['They am happy.','They is happy.','They are happy.','They be happy.'],a:2}, pt:{q:'Qual frase está correta?',opts:['They am happy.','They is happy.','They are happy.','They be happy.'],a:2}},
+  {topic:0, type:'fill', en:{q:'Complete: "We ___ at school right now."',a:'are',hint:'We → ?'}, pt:{q:'Complete: "We ___ at school right now."',a:'are',hint:'We → ?'}},
+  {topic:0, type:'mc', en:{q:'Complete: "I ___ ten years old."',opts:['am','is','are','was'],a:0}, pt:{q:'Complete: "I ___ ten years old."',opts:['am','is','are','was'],a:0}},
+  {topic:0, type:'fill', en:{q:'Complete: "It ___ a big dog."',a:'is',hint:'It → ?'}, pt:{q:'Complete: "It ___ a big dog."',a:'is',hint:'It → ?'}},
+  {topic:0, type:'mc', en:{q:'Translate to English: "Eles são egípcios."',opts:['They am Egyptian.','They is Egyptian.','They are Egyptian.','They were Egyptian.'],a:2}, pt:{q:'Traduza para o inglês: "Eles são egípcios."',opts:['They am Egyptian.','They is Egyptian.','They are Egyptian.','They were Egyptian.'],a:2}},
+  {topic:0, type:'fill', en:{q:'Complete: "He ___ a doctor."',a:'is',hint:'He → ?'}, pt:{q:'Complete: "He ___ a doctor."',a:'is',hint:'He → ?'}},
+  {topic:0, type:'mc', en:{q:'Which pronoun uses ARE?',opts:['I','He','She','They'],a:3}, pt:{q:'Qual pronome usa ARE?',opts:['I','He','She','They'],a:3}},
+
+  // TOPIC 1: Verb To Be Past
+  {topic:1, type:'mc', en:{q:'Complete: "I ___ at home yesterday."',opts:['am','is','are','was'],a:3}, pt:{q:'Complete: "I ___ at home yesterday."',opts:['am','is','are','was'],a:3}},
+  {topic:1, type:'fill', en:{q:'Complete: "They ___ at the theater last night."',a:'were',hint:'They → was or were?'}, pt:{q:'Complete: "They ___ at the theater last night."',a:'were',hint:'They → was ou were?'}},
+  {topic:1, type:'mc', en:{q:'Complete: "She ___ with her friends last Saturday."',opts:['am','is','was','were'],a:2}, pt:{q:'Complete: "She ___ with her friends last Saturday."',opts:['am','is','was','were'],a:2}},
+  {topic:1, type:'mc', en:{q:'Complete: "We ___ very happy yesterday."',opts:['was','is','are','were'],a:3}, pt:{q:'Complete: "We ___ very happy yesterday."',opts:['was','is','are','were'],a:3}},
+  {topic:1, type:'fill', en:{q:'Complete: "The volcano ___ very big."',a:'was',hint:'The volcano (singular) → ?'}, pt:{q:'Complete: "O vulcão ___ muito grande."',a:'was',hint:'The volcano (singular) → ?'}},
+  {topic:1, type:'mc', en:{q:'Which sentence uses was/were correctly?',opts:['I were happy.','She were at school.','They was tired.','He was my friend.'],a:3}, pt:{q:'Qual frase usa was/were corretamente?',opts:['I were happy.','She were at school.','They was tired.','He was my friend.'],a:3}},
+  {topic:1, type:'fill', en:{q:'Complete: "My friends ___ happy at the party."',a:'were',hint:'My friends (plural) → ?'}, pt:{q:'Complete: "Meus amigos ___ felizes na festa."',a:'were',hint:'My friends (plural) → ?'}},
+
+  // TOPIC 2: Simple Past
+  {topic:2, type:'mc', en:{q:'Simple Past of "eat"?',opts:['eated','eats','ate','eating'],a:2}, pt:{q:'Simple Past do verbo "eat"?',opts:['eated','eats','ate','eating'],a:2}},
+  {topic:2, type:'fill', en:{q:'Complete: "They ___ (go) to the theater last night."',a:'went',hint:'go → irregular!'}, pt:{q:'Complete: "They ___ (go) to the theater last night."',a:'went',hint:'go → irregular!'}},
+  {topic:2, type:'mc', en:{q:'Simple Past of "walk" (regular verb)?',opts:['walked','walkt','walking','walk'],a:0}, pt:{q:'Simple Past de "walk" (verbo regular)?',opts:['walked','walkt','walking','walk'],a:0}},
+  {topic:2, type:'mc', en:{q:'Complete: "She ___ (study) all night."',opts:['studyed','studied','studying','studys'],a:1}, pt:{q:'Complete: "She ___ (study) all night."',opts:['studyed','studied','studying','studys'],a:1}},
+  {topic:2, type:'fill', en:{q:'Complete: "Phoebe ___ (drink) the water from the fountain."',a:'drank',hint:'drink → irregular!'}, pt:{q:'Complete: "Phoebe ___ (drink) the water from the fountain."',a:'drank',hint:'drink → irregular!'}},
+  {topic:2, type:'mc', en:{q:'Which is a REGULAR verb in the Simple Past?',opts:['went','saw','played','thought'],a:2}, pt:{q:'Qual é um verbo REGULAR no Simple Past?',opts:['went','saw','played','thought'],a:2}},
+  {topic:2, type:'fill', en:{q:'Complete: "The servant ___ (buy) lots of food."',a:'bought',hint:'buy → irregular!'}, pt:{q:'Complete: "The servant ___ (buy) lots of food."',a:'bought',hint:'buy → irregular!'}},
+  {topic:2, type:'mc', en:{q:'Simple Past of "see"?',opts:['seed','seen','sawed','saw'],a:3}, pt:{q:'Simple Past de "see"?',opts:['seed','seen','sawed','saw'],a:3}},
+
+  // TOPIC 3: Past Progressive
+  {topic:3, type:'mc', en:{q:'Complete: "She ___ reading when I called."',opts:['is','was','were','be'],a:1}, pt:{q:'Complete: "She ___ reading when I called."',opts:['is','was','were','be'],a:1}},
+  {topic:3, type:'fill', en:{q:'Complete: "They ___ playing soccer at 5pm."',a:'were',hint:'They → was or were?'}, pt:{q:'Complete: "They ___ playing soccer at 5pm."',a:'were',hint:'They → was ou were?'}},
+  {topic:3, type:'mc', en:{q:'What is the correct structure of Past Progressive?',opts:['Subject + have + verb-ing','Subject + was/were + verb-ing','Subject + did + verb-ing','Subject + had + verb-ing'],a:1}, pt:{q:'Qual é a estrutura correta do Past Progressive?',opts:['Sujeito + have + verbo-ing','Sujeito + was/were + verbo-ing','Sujeito + did + verbo-ing','Sujeito + had + verbo-ing'],a:1}},
+  {topic:3, type:'fill', en:{q:'Complete: "Dad and Mom ___ cooking when the earthquake happened."',a:'were',hint:'Dad and Mom (plural) → ?'}, pt:{q:'Complete: "Dad and Mom ___ cooking when the earthquake happened."',a:'were',hint:'Dad and Mom (plural) → ?'}},
+  {topic:3, type:'mc', en:{q:'Complete: "While Leo ___ at the moon, the explorer was stealing."',opts:['was looking','were looking','is looking','looked'],a:0}, pt:{q:'Complete: "While Leo ___ at the moon, the explorer was stealing."',opts:['was looking','were looking','is looking','looked'],a:0}},
+  {topic:3, type:'mc', en:{q:'When the earthquake SHOOK the tree, Leo ___ quietly. (Past Progressive)',opts:['read','was reading','were reading','reads'],a:1}, pt:{q:'When the earthquake SHOOK the tree, Leo ___ quietly.',opts:['read','was reading','were reading','reads'],a:1}},
+  {topic:3, type:'fill', en:{q:'Complete: "Emily ___ playing video games at 8 o\'clock."',a:'was',hint:'Emily (singular) → ?'}, pt:{q:'Complete: "Emily ___ playing video games at 8 o\'clock."',a:'was',hint:'Emily (singular) → ?'}},
+  {topic:3, type:'mc', en:{q:'Which sentence is in the Past Progressive?',opts:['She played piano.','She plays piano.','She was playing piano.','She has played piano.'],a:2}, pt:{q:'Qual frase está no Past Progressive?',opts:['She played piano.','She plays piano.','She was playing piano.','She has played piano.'],a:2}},
+
+  // TOPIC 4: Present Perfect
+  {topic:4, type:'mc', en:{q:'Complete: "I ___ already visited the museum."',opts:['have','has','had','am'],a:0}, pt:{q:'Complete: "I ___ already visited the museum."',opts:['have','has','had','am'],a:0}},
+  {topic:4, type:'fill', en:{q:'Complete: "She ___ already heard this song."',a:"has",hint:'She (3rd person singular) → have or has?'}, pt:{q:'Complete: "She ___ already heard this song."',a:"has",hint:'She (3rd person singular) → have ou has?'}},
+  {topic:4, type:'mc', en:{q:'Complete: "Have you eaten dinner ___?"',opts:['already','yet','never','still'],a:1}, pt:{q:'Complete: "Have you eaten dinner ___?" (pergunta)',opts:['already','yet','never','still'],a:1}},
+  {topic:4, type:'mc', en:{q:'Complete: "She hasn\'t cleaned her room ___ ."',opts:['already','yet','never','since'],a:1}, pt:{q:'Complete: "She hasn\'t cleaned her room ___ ." (negativo)',opts:['already','yet','never','since'],a:1}},
+  {topic:4, type:'fill', en:{q:'Complete: "We\'ve ___ done our homework." (we already did it)',a:'already',hint:'already or yet?'}, pt:{q:'Complete: "We\'ve ___ done our homework." (já fizemos)',a:'already',hint:'already ou yet?'}},
+  {topic:4, type:'mc', en:{q:'"Daniel has already ___ the museum." (visit)',opts:['visit','visited','visiting','visits'],a:1}, pt:{q:'"Daniel has already ___ the museum." (visit)',opts:['visit','visited','visiting','visits'],a:1}},
+  {topic:4, type:'mc', en:{q:'Which is correct Present Perfect?',opts:["I've already see it.","I've already seen it.","I already seen it.","I have saw it."],a:1}, pt:{q:'Qual está correto no Present Perfect?',opts:["I've already see it.","I've already seen it.","I already seen it.","I have saw it."],a:1}},
+  {topic:4, type:'fill', en:{q:'Complete: "He ___ fed the cat yet." (negative)',a:"hasn't",hint:"hasn't or haven't?"}, pt:{q:'Complete: "He ___ fed the cat yet." (negativo)',a:"hasn't",hint:"hasn't ou haven't?"}},
+
+  // TOPIC 5: Numbers
+  {topic:5, type:'mc', en:{q:'How do you say 1,000 in English?',opts:['one hundred','ten hundred','one thousand','a million'],a:2}, pt:{q:'Como se diz 1.000 em inglês?',opts:['one hundred','ten hundred','one thousand','a million'],a:2}},
+  {topic:5, type:'mc', en:{q:'What number is "five hundred"?',opts:['50','500','5,000','50,000'],a:1}, pt:{q:'Que número é "five hundred"?',opts:['50','500','5.000','50.000'],a:1}},
+  {topic:5, type:'fill', en:{q:'Write in words: 10,000',a:'ten thousand',hint:'10 × 1,000'}, pt:{q:'Escreva por extenso: 10.000',a:'ten thousand',hint:'10 × 1.000'}},
+  {topic:5, type:'mc', en:{q:'How do you say 1,000,000?',opts:['one thousand','one hundred thousand','one billion','one million'],a:3}, pt:{q:'Como se diz 1.000.000?',opts:['one thousand','one hundred thousand','one billion','one million'],a:3}},
+  {topic:5, type:'mc', en:{q:'What is 100,000 in words?',opts:['one thousand','ten thousand','one hundred thousand','one million'],a:2}, pt:{q:'Como se escreve 100.000?',opts:['one thousand','ten thousand','one hundred thousand','one million'],a:2}},
+  {topic:5, type:'fill', en:{q:'Write in words: 30,000',a:'thirty thousand',hint:'30 × 1,000'}, pt:{q:'Escreva por extenso: 30.000',a:'thirty thousand',hint:'30 × 1.000'}},
+  {topic:5, type:'mc', en:{q:'The Nile River is about 6,600 km. How do we say 6,600?',opts:['six hundred and sixty','six thousand six hundred','sixty-six hundred','six million six hundred'],a:1}, pt:{q:'O Rio Nilo tem cerca de 6.600 km. Como dizemos 6.600?',opts:['six hundred and sixty','six thousand six hundred','sixty-six hundred','six million six hundred'],a:1}},
+  {topic:5, type:'fill', en:{q:'Write in words: 500',a:'five hundred',hint:'5 × 100'}, pt:{q:'Escreva por extenso: 500',a:'five hundred',hint:'5 × 100'}},
+
+  // TOPIC 6: Have to / Had to
+  {topic:6, type:'mc', en:{q:'Complete: "I ___ brush my teeth every day."',opts:['have to','has to','had to','having to'],a:0}, pt:{q:'Complete: "I ___ brush my teeth every day." (obrigação presente)',opts:['have to','has to','had to','having to'],a:0}},
+  {topic:6, type:'fill', en:{q:'Complete: "She ___ wear a uniform." (3rd person, present)',a:'has to',hint:'3rd person singular: have to or has to?'}, pt:{q:'Complete: "She ___ wear a uniform." (3ª pessoa, presente)',a:'has to',hint:'3ª pessoa: have to ou has to?'}},
+  {topic:6, type:'mc', en:{q:'Complete: "Yesterday, we ___ wake up at 6am."',opts:['have to','has to','had to','must'],a:2}, pt:{q:'Complete: "Yesterday, we ___ wake up at 6am." (passado)',opts:['have to','has to','had to','must'],a:2}},
+  {topic:6, type:'mc', en:{q:'Complete: "You ___ worry — the test is easy!"',opts:["don't have to","doesn't have to","had to","have to"],a:0}, pt:{q:'Complete: "You ___ worry — the test is easy!" (sem obrigação)',opts:["don't have to","doesn't have to","had to","have to"],a:0}},
+  {topic:6, type:'fill', en:{q:'Complete: "Do I ___ call you?" (question with have to)',a:'have to',hint:'questions: Do I have to...?'}, pt:{q:'Complete: "Do I ___ call you?" (pergunta)',a:'have to',hint:'perguntas: Do I have to...?'}},
+  {topic:6, type:'mc', en:{q:'What does "have to" mean in Portuguese?',opts:['pode','quer','tem que','não precisa'],a:2}, pt:{q:'O que "have to" significa?',opts:['pode','quer','tem que','não precisa'],a:2}},
+  {topic:6, type:'mc', en:{q:'Complete: "He ___ go to bed early tonight."',opts:["have to","don't have to","has to","had"],a:2}, pt:{q:'Complete: "He ___ go to bed early tonight."',opts:["have to","don't have to","has to","had"],a:2}},
+  {topic:6, type:'fill', en:{q:'Complete: "We ___ do a lot of homework last week." (past)',a:'had to',hint:'past obligation → had to'}, pt:{q:'Complete: "We ___ do a lot of homework last week." (passado)',a:'had to',hint:'obrigação passado → had to'}},
+];
+
+let lang = 'en';
+let currentTopic = -1;
+let qList = [];
+let qIndex = 0;
+let score = { correct: 0, wrong: 0, answered: 0 };
+let answered = false;
+
+function setLang(l) {
+  lang = l;
+  document.getElementById('btn-en').classList.toggle('active', l === 'en');
+  document.getElementById('btn-pt').classList.toggle('active', l === 'pt');
+  document.getElementById('app-title').textContent = T[l].appTitle;
+  document.getElementById('app-sub').textContent = T[l].appSub;
+  document.getElementById('s-correct-lbl').textContent = T[l].correct;
+  document.getElementById('s-wrong-lbl').textContent = T[l].wrong;
+  document.getElementById('s-total-lbl').textContent = T[l].total;
+  renderTabs();
+  renderQuestion();
+}
+
+function buildQuestionList(topicIndex) {
+  if (topicIndex === -1) return [...QUESTIONS].sort(() => Math.random() - 0.5);
+  return QUESTIONS.filter(q => q.topic === topicIndex).sort(() => Math.random() - 0.5);
+}
+
+function selectTopic(idx) {
+  currentTopic = idx;
+  qList = buildQuestionList(idx);
+  qIndex = 0;
+  score = { correct: 0, wrong: 0, answered: 0 };
+  answered = false;
+  updateStats();
+  renderTabs();
+  renderQuestion();
+}
+
+function renderTabs() {
+  const tabs = document.getElementById('topic-tabs');
+  const topicNames = T[lang].topics;
+  let html = `<button class="tab ${currentTopic === -1 ? 'active' : ''}" onclick="selectTopic(-1)">${T[lang].all}</button>`;
+  topicNames.forEach((name, i) => {
+    html += `<button class="tab ${currentTopic === i ? 'active' : ''}" onclick="selectTopic(${i})">${name}</button>`;
+  });
+  tabs.innerHTML = html;
+}
+
+function updateStats() {
+  document.getElementById('s-correct').textContent = score.correct;
+  document.getElementById('s-wrong').textContent = score.wrong;
+  document.getElementById('s-total').textContent = score.answered;
+  const pct = qList.length > 0 ? Math.round((qIndex / qList.length) * 100) : 0;
+  document.getElementById('prog-bar').style.width = pct + '%';
+}
+
+function renderQuestion() {
+  const area = document.getElementById('quiz-area');
+  if (!qList.length) { area.innerHTML = ''; return; }
+  if (qIndex >= qList.length) { renderCongrats(); return; }
+
+  const q = qList[qIndex];
+  const d = q[lang];
+  const color = TOPIC_COLORS[q.topic];
+  const topicName = T[lang].topics[q.topic];
+  answered = false;
+
+  let inputHTML = '';
+  if (q.type === 'mc') {
+    inputHTML = `<div class="options">` + d.opts.map((opt, i) =>
+      `<button class="opt" id="opt-${i}" onclick="checkMC(${i},${d.a})">${opt}</button>`
+    ).join('') + `</div>`;
+  } else {
+    inputHTML = `
+      <input class="fill-input" id="fill-inp" type="text" placeholder="${d.hint || '...'}" 
+        onkeydown="if(event.key==='Enter') checkFill('${escapeSingle(d.a)}')" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <button class="submit-btn" id="submit-btn" onclick="checkFill('${escapeSingle(d.a)}')">${T[lang].check}</button>`;
+  }
+
+  area.innerHTML = `
+    <div class="q-card">
+      <div class="q-num">${T[lang].topics[q.topic]} — ${qIndex + 1} / ${qList.length}</div>
+      <span class="q-badge" style="background:${color.bg};border:1px solid ${color.border};color:${color.text}">${topicName}</span>
+      <div class="q-text">${d.q}</div>
+      ${inputHTML}
+      <div class="feedback" id="feedback"></div>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn" onclick="go(-1)" ${qIndex === 0 ? 'disabled' : ''}>${T[lang].prev}</button>
+      <button class="nav-btn primary" id="next-btn" onclick="go(1)" style="display:none">${qIndex + 1 < qList.length ? T[lang].next : T[lang].yourScore}</button>
+    </div>`;
+
+  if (q.type === 'fill') {
+    setTimeout(() => { const el = document.getElementById('fill-inp'); if(el) el.focus(); }, 100);
+  }
+}
+
+function escapeSingle(s) { return s.replace(/'/g, "\\'"); }
+
+function showFeedback(correct, answer) {
+  const fb = document.getElementById('feedback');
+  answered = true;
+  if (correct) {
+    score.correct++;
+    fb.className = 'feedback correct';
+    fb.innerHTML = `✓ ${T[lang].well}`;
+  } else {
+    score.wrong++;
+    fb.className = 'feedback wrong';
+    fb.innerHTML = `✗ ${T[lang].oops} <span class="answer">${T[lang].answer} ${answer}</span>`;
+  }
+  score.answered++;
+  updateStats();
+  const nextBtn = document.getElementById('next-btn');
+  if (nextBtn) nextBtn.style.display = 'inline-block';
+}
+
+function checkMC(chosen, correct) {
+  if (answered) return;
+  const opts = document.querySelectorAll('.opt');
+  opts.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === correct) btn.classList.add('correct');
+    else if (i === chosen) btn.classList.add('wrong');
+  });
+  const q = qList[qIndex];
+  showFeedback(chosen === correct, q[lang].opts[correct]);
+}
+
+function checkFill(correct) {
+  if (answered) return;
+  const inp = document.getElementById('fill-inp');
+  if (!inp) return;
+  const val = inp.value.trim().toLowerCase();
+  const ok = val === correct.toLowerCase();
+  inp.disabled = true;
+  inp.className = 'fill-input ' + (ok ? 'correct' : 'wrong');
+  document.getElementById('submit-btn').disabled = true;
+  showFeedback(ok, correct);
+}
+
+function go(dir) {
+  qIndex += dir;
+  if (qIndex < 0) qIndex = 0;
+  answered = false;
+  renderQuestion();
+}
+
+function renderCongrats() {
+  const area = document.getElementById('quiz-area');
+  const total = score.answered;
+  const pct = total > 0 ? Math.round((score.correct / total) * 100) : 0;
+  const emoji = pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '💪';
+  const cls = pct >= 80 ? 'great' : pct >= 50 ? 'ok' : 'low';
+  document.getElementById('prog-bar').style.width = '100%';
+  area.innerHTML = `
+    <div class="congrats">
+      <div class="congrats-icon">${emoji}</div>
+      <h2>${T[lang].finished}</h2>
+      <p>${T[lang].finMsg(score.correct, total)}</p>
+      <div class="score-big ${cls}">${pct}%</div>
+      <button class="nav-btn primary" onclick="selectTopic(${currentTopic})" style="margin-top:8px">${T[lang].retry}</button>
+    </div>`;
+}
+
+renderTabs();
+selectTopic(-1);
+</script>
